@@ -12,8 +12,7 @@ public static partial class TdApi
     public partial class GiftOnChainSaleTransaction : Object
     {
         /// <summary>
-        /// Describes a transaction that must be sent from the TON wallet of the current user to buy an upgraded gift on-chain,
-        /// put it up for sale, change its price, or cancel its sale
+        /// Describes a transaction that must be sent from the TON wallet of the current user
         /// </summary>
         public class GiftOnChainSaleTransactionFragment : GiftOnChainSaleTransaction
         {

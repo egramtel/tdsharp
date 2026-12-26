@@ -43,7 +43,7 @@ public static partial class TdApi
             public long MessageId { get; set; }
 
             /// <summary>
-            /// The new information about the suggested post
+            /// The new information about the suggested post; may be null if the message is no longer a suggested post
             /// </summary>
             [JsonConverter(typeof(Converter))]
             [JsonProperty("suggested_post_info")]

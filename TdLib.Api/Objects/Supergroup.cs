@@ -107,6 +107,13 @@ public static partial class TdApi
         public bool ShowMessageSender { get; set; }
 
         /// <summary>
+        /// True, if the channel isn't shown in chat lists because the current user joined it only for the newsfeed. This field is only applicable to channels
+        /// </summary>
+        [JsonConverter(typeof(Converter))]
+        [JsonProperty("is_hidden_from_chat_lists")]
+        public bool IsHiddenFromChatLists { get; set; }
+
+        /// <summary>
         /// True, if users need to join the supergroup before they can send messages. May be false only for discussion supergroups and channel direct messages groups
         /// </summary>
         [JsonConverter(typeof(Converter))]

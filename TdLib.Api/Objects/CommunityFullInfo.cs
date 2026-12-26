@@ -27,7 +27,7 @@ public static partial class TdApi
         public override string ExtraData { get; set; }
 
         /// <summary>
-        /// Photo of the community
+        /// Photo of the community; may be null
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("photo")]

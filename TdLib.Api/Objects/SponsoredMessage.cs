@@ -27,7 +27,8 @@ public static partial class TdApi
         public override string ExtraData { get; set; }
 
         /// <summary>
-        /// Message identifier; unique for the chat to which the sponsored message belongs among both ordinary and sponsored messages
+        /// Message identifier; unique for the chat to which the sponsored message belongs among both ordinary and sponsored messages,
+        /// or unique among all sponsored messages from the newsfeed
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("message_id")]
@@ -41,7 +42,7 @@ public static partial class TdApi
         public bool IsRecommended { get; set; }
 
         /// <summary>
-        /// True, if the message can be reported to Telegram moderators through reportChatSponsoredMessage
+        /// True, if the message can be reported to Telegram moderators through reportChatSponsoredMessage or reportNewsfeedSponsoredMessage
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("can_be_reported")]

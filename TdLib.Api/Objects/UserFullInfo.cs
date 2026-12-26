@@ -51,7 +51,7 @@ public static partial class TdApi
         public ChatPhoto PublicPhoto { get; set; }
 
         /// <summary>
-        /// Identifier of the community to which the chat with the bot was added; for bots only
+        /// Identifier of the community to which the bot was added; 0 if none
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("community_id")]

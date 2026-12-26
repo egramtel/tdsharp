@@ -11,7 +11,9 @@ namespace TdLib;
 public static partial class TdApi
 {
     /// <summary>
-    /// Returns upgraded gifts that can be bought from other owners using sendResoldGift or getGiftOnChainPurchaseTransaction
+    /// Returns upgraded gifts that can be bought from other owners using sendResoldGift or getGiftOnChainPurchaseTransaction.
+    /// If more than one gift identifier is specified, then the rarity of the attributes in giftsForResale.models, giftsForResale.symbols, and giftsForResale.backdrops
+    /// is upgradedGiftAttributeRarityPerMille with per_mille == 0 and must not be shown
     /// </summary>
     public class SearchGiftsForResale : Function<GiftsForResale>
     {
@@ -31,11 +33,17 @@ public static partial class TdApi
         public override string ExtraData { get; set; }
 
         /// <summary>
-        /// Identifier of the regular gift that was upgraded to a unique gift
+        /// Identifiers of the regular gifts that were upgraded to unique gifts; 1-getOption("gift_resale_search_gift_count_max") identifiers
         /// </summary>
-        [JsonConverter(typeof(Converter.Int64))]
-        [JsonProperty("gift_id")]
-        public long GiftId { get; set; }
+        [JsonProperty("gift_ids", ItemConverterType = typeof(Converter))]
+        public long[] GiftIds { get; set; }
+
+        /// <summary>
+        /// Query to search for in names of models, symbols, and backdrops of the gifts; may be empty to return all gifts
+        /// </summary>
+        [JsonConverter(typeof(Converter))]
+        [JsonProperty("query")]
+        public string Query { get; set; }
 
         /// <summary>
         /// Order in which the results will be sorted
@@ -45,7 +53,14 @@ public static partial class TdApi
         public GiftForResaleOrder Order { get; set; }
 
         /// <summary>
-        /// Pass true to get only gifts suitable for crafting
+        /// Pass true to sort the results in the reverse order
+        /// </summary>
+        [JsonConverter(typeof(Converter))]
+        [JsonProperty("reverse_order")]
+        public bool ReverseOrder { get; set; }
+
+        /// <summary>
+        /// Pass true to get only gifts suitable for crafting; must be false if more than one gift identifier is specified, query is non-empty, or reverse_order is true
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("for_crafting")]
@@ -70,7 +85,8 @@ public static partial class TdApi
 
         /// <summary>
         /// Pass true to get gifts sold on-chain on Fragment; may be true only if getOption("can_buy_on_chain_gifts") is true.
-        /// Must be false if for_crafting is true or if the gift will be bought for another user or a channel chat
+        /// Must be false if for_crafting is true or if the gift will be bought for another user or a channel chat.
+        /// Must be false if more than one gift identifier is specified, query is non-empty, or reverse_order is true
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("for_fragment")]
@@ -78,7 +94,8 @@ public static partial class TdApi
 
         /// <summary>
         /// Attributes used to filter gifts. If multiple attributes of the same type are specified, then all of them are allowed.
-        /// If no attributes of a specific type are specified, then all values for this attribute type are allowed
+        /// If no attributes of a specific type are specified, then all values for this attribute type are allowed.
+        /// Model attributes must not be specified if more than one gift identifier is specified
         /// </summary>
         [JsonProperty("attributes", ItemConverterType = typeof(Converter))]
         public UpgradedGiftAttributeId[] Attributes { get; set; }
@@ -99,14 +116,16 @@ public static partial class TdApi
     }
 
     /// <summary>
-    /// Returns upgraded gifts that can be bought from other owners using sendResoldGift or getGiftOnChainPurchaseTransaction
+    /// Returns upgraded gifts that can be bought from other owners using sendResoldGift or getGiftOnChainPurchaseTransaction.
+    /// If more than one gift identifier is specified, then the rarity of the attributes in giftsForResale.models, giftsForResale.symbols, and giftsForResale.backdrops
+    /// is upgradedGiftAttributeRarityPerMille with per_mille == 0 and must not be shown
     /// </summary>
     public static Task<GiftsForResale> SearchGiftsForResaleAsync(
-        this IClient client, long giftId = default, GiftForResaleOrder order = default, bool forCrafting = default, bool forStars = default, bool forGrams = default, bool forFragment = default, UpgradedGiftAttributeId[] attributes = default, string offset = default, int limit = default)
+        this IClient client, long[] giftIds = default, string query = default, GiftForResaleOrder order = default, bool reverseOrder = default, bool forCrafting = default, bool forStars = default, bool forGrams = default, bool forFragment = default, UpgradedGiftAttributeId[] attributes = default, string offset = default, int limit = default)
     {
         return client.ExecuteAsync(new SearchGiftsForResale
         {
-            GiftId = giftId, Order = order, ForCrafting = forCrafting, ForStars = forStars, ForGrams = forGrams, ForFragment = forFragment, Attributes = attributes, Offset = offset, Limit = limit
+            GiftIds = giftIds, Query = query, Order = order, ReverseOrder = reverseOrder, ForCrafting = forCrafting, ForStars = forStars, ForGrams = forGrams, ForFragment = forFragment, Attributes = attributes, Offset = offset, Limit = limit
         });
     }
 }

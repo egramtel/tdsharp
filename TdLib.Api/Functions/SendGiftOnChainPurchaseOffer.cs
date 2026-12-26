@@ -11,7 +11,8 @@ namespace TdLib;
 public static partial class TdApi
 {
     /// <summary>
-    /// Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if getOption("can_use_ton_wallet").
+    /// Sends an on-chain offer to purchase an upgraded gift for TON Grams;
+    /// can be used only if getOption("can_use_ton_wallet") and getOption("can_send_on_chain_gift_purchase_offers").
     /// Returns the transaction that must be sent from the TON wallet of the current user to create the offer. The offer is created only after the transaction is executed on the TON blockchain
     /// </summary>
     public class SendGiftOnChainPurchaseOffer : Function<GiftOnChainPurchaseOfferTransaction>
@@ -54,7 +55,8 @@ public static partial class TdApi
     }
 
     /// <summary>
-    /// Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if getOption("can_use_ton_wallet").
+    /// Sends an on-chain offer to purchase an upgraded gift for TON Grams;
+    /// can be used only if getOption("can_use_ton_wallet") and getOption("can_send_on_chain_gift_purchase_offers").
     /// Returns the transaction that must be sent from the TON wallet of the current user to create the offer. The offer is created only after the transaction is executed on the TON blockchain
     /// </summary>
     public static Task<GiftOnChainPurchaseOfferTransaction> SendGiftOnChainPurchaseOfferAsync(

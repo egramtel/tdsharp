@@ -43,7 +43,7 @@ public static partial class TdApi
             public string Name { get; set; }
 
             /// <summary>
-            /// App icon in PNG or ICO format
+            /// App icon in PNG or ICO format; may be null if the dApp has no icon
             /// </summary>
             [JsonConverter(typeof(Converter))]
             [JsonProperty("icon")]

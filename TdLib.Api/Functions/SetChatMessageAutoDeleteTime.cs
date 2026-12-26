@@ -12,7 +12,7 @@ public static partial class TdApi
 {
     /// <summary>
     /// Changes the message auto-delete or self-destruct (for secret chats) time in a chat. Requires can_change_info administrator right in basic groups, supergroups, and channels.
-    /// Message auto-delete time can't be changed in a chat with the current user (Saved Messages) and the chat 777000 (Telegram).
+    /// Message auto-delete time can't be changed in a chat with the current user (Saved Messages) and the chat 777000 (Telegram)
     /// </summary>
     public class SetChatMessageAutoDeleteTime : Function<Ok>
     {
@@ -48,7 +48,7 @@ public static partial class TdApi
 
     /// <summary>
     /// Changes the message auto-delete or self-destruct (for secret chats) time in a chat. Requires can_change_info administrator right in basic groups, supergroups, and channels.
-    /// Message auto-delete time can't be changed in a chat with the current user (Saved Messages) and the chat 777000 (Telegram).
+    /// Message auto-delete time can't be changed in a chat with the current user (Saved Messages) and the chat 777000 (Telegram)
     /// </summary>
     public static Task<Ok> SetChatMessageAutoDeleteTimeAsync(
         this IClient client, long chatId = default, int messageAutoDeleteTime = default)

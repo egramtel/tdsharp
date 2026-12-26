@@ -30,7 +30,7 @@ public static partial class TdApi
             public override string ExtraData { get; set; }
 
             /// <summary>
-            /// Telegram terms of service
+            /// Telegram terms of service; may be null if there are no terms of service to accept
             /// </summary>
             [JsonConverter(typeof(Converter))]
             [JsonProperty("terms_of_service")]

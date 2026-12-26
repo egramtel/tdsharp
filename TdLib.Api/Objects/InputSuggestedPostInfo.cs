@@ -27,8 +27,9 @@ public static partial class TdApi
         public override string ExtraData { get; set; }
 
         /// <summary>
-        /// Price of the suggested post; pass null to suggest a post without payment. If the current user isn't an administrator of the channel direct messages chat
-        /// and doesn't have enough funds to pay for the post, then the error "BALANCE_TOO_LOW" will be returned immediately
+        /// Price of the suggested post; pass null to suggest a post without payment; suggestedPostPriceGram isn't supported.
+        /// If the current user isn't an administrator of the channel direct messages chat and doesn't have enough funds to pay for the post,
+        /// then the error "BALANCE_TOO_LOW" will be returned immediately
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("price")]

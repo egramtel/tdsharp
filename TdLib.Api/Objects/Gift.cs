@@ -98,6 +98,13 @@ public static partial class TdApi
         public bool IsPremium { get; set; }
 
         /// <summary>
+        /// True, if the gift is new and must be marked with a "NEW" badge
+        /// </summary>
+        [JsonConverter(typeof(Converter))]
+        [JsonProperty("is_new")]
+        public bool IsNew { get; set; }
+
+        /// <summary>
         /// Information about the auction at which the gift can be purchased; may be null if the gift can be purchased directly
         /// </summary>
         [JsonConverter(typeof(Converter))]

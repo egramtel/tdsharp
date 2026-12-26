@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased] (1.8.72)
+### Changed
+- Update to [TDLib v1.8.72](https://github.com/ForNeVeR/tdlib-versioned/releases/tag/tdlib%2Fv1.8.72).
+
 ## [1.8.71] - 2026-11-25
 ### Changed
 - Update to [TDLib v1.8.71](https://github.com/ForNeVeR/tdlib-versioned/releases/tag/tdlib%2Fv1.8.71).
