@@ -43,7 +43,7 @@ public static partial class TdApi
             public string Title { get; set; }
 
             /// <summary>
-            /// Subscription invoice photo
+            /// Subscription invoice photo; may be null
             /// </summary>
             [JsonConverter(typeof(Converter))]
             [JsonProperty("photo")]

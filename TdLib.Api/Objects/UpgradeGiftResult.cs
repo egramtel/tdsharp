@@ -27,7 +27,7 @@ public static partial class TdApi
         public override string ExtraData { get; set; }
 
         /// <summary>
-        /// The upgraded gift
+        /// The upgraded gift; may be null for bots
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("gift")]

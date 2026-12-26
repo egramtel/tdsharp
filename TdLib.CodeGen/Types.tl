@@ -255,7 +255,7 @@ authorizationStateWaitOtherDeviceConfirmation link:string = AuthorizationState;
 
 //@description The user is unregistered and needs to accept the terms of service and enter their first name and last name to finish registration.
 //-Call registerUser to accept the terms of service and provide the data
-//@terms_of_service Telegram terms of service
+//@terms_of_service Telegram terms of service; may be null if there are no terms of service to accept
 authorizationStateWaitRegistration terms_of_service:termsOfService = AuthorizationState;
 
 //@description The user has been authorized, but needs to enter a 2-step verification password to start using the application.
@@ -1346,7 +1346,7 @@ giftOnChainPurchaseOfferStateExpired refund_amount:int64 = GiftOnChainPurchaseOf
 suggestedPostPriceStar star_count:int53 = SuggestedPostPrice;
 
 //@description Describes price of a suggested post in TON Grams
-//@gram_cent_count The amount of 1/100 of a Gram expected to be paid for the post; getOption("suggested_post_gram_cent_count_min")-getOption("suggested_post_gram_cent_count_max")
+//@gram_cent_count The amount of 1/100 of a Gram expected to be paid for the post
 suggestedPostPriceGram gram_cent_count:int53 = SuggestedPostPrice;
 
 
@@ -1372,8 +1372,9 @@ suggestedPostStateDeclined = SuggestedPostState;
 suggestedPostInfo price:SuggestedPostPrice send_date:int32 state:SuggestedPostState can_be_approved:Bool can_be_declined:Bool = SuggestedPostInfo;
 
 //@description Contains information about a post to suggest
-//@price Price of the suggested post; pass null to suggest a post without payment. If the current user isn't an administrator of the channel direct messages chat
-//-and doesn't have enough funds to pay for the post, then the error "BALANCE_TOO_LOW" will be returned immediately
+//@price Price of the suggested post; pass null to suggest a post without payment; suggestedPostPriceGram isn't supported.
+//-If the current user isn't an administrator of the channel direct messages chat and doesn't have enough funds to pay for the post,
+//-then the error "BALANCE_TOO_LOW" will be returned immediately
 //@send_date Point in time (Unix timestamp) when the post is expected to be published; pass 0 if the date isn't restricted. If specified,
 //-then the date must be getOption("suggested_post_send_delay_min")-getOption("suggested_post_send_delay_max") seconds in the future
 inputSuggestedPostInfo price:SuggestedPostPrice send_date:int32 = InputSuggestedPostInfo;
@@ -1404,7 +1405,7 @@ starSubscriptionTypeChannel can_reuse:Bool invite_link:string = StarSubscription
 //@description Describes a subscription in a bot or a business account
 //@is_canceled_by_bot True, if the subscription was canceled by the bot and can't be extended
 //@title Subscription invoice title
-//@photo Subscription invoice photo
+//@photo Subscription invoice photo; may be null
 //@invoice_link The link to the subscription invoice
 starSubscriptionTypeBot is_canceled_by_bot:Bool title:string photo:photo invoice_link:string = StarSubscriptionType;
 
@@ -1764,6 +1765,7 @@ upgradedGiftColors id:int64 model_custom_emoji_id:int64 symbol_custom_emoji_id:i
 //@has_colors True, if the gift can be used to customize the user's name, and backgrounds of profile photo, reply header, and link preview
 //@is_for_birthday True, if the gift is a birthday gift
 //@is_premium True, if the gift can be bought only by Telegram Premium subscribers
+//@is_new True, if the gift is new and must be marked with a "NEW" badge
 //@auction_info Information about the auction at which the gift can be purchased; may be null if the gift can be purchased directly
 //@next_send_date Point in time (Unix timestamp) when the gift can next be sent by the current user; may be 0 or a date in the past.
 //-If the date is in the future, then call canSendGift to get the reason why the gift can't be sent now
@@ -1772,7 +1774,7 @@ upgradedGiftColors id:int64 model_custom_emoji_id:int64 symbol_custom_emoji_id:i
 //@background Background of the gift; may be null if the gift has no background
 //@first_send_date Point in time (Unix timestamp) when the gift was sent for the first time; for sold-out gifts only
 //@last_send_date Point in time (Unix timestamp) when the gift was sent for the last time; for sold-out gifts only
-gift id:int64 publisher_chat_id:int53 sticker:sticker star_count:int53 default_sell_star_count:int53 upgrade_star_count:int53 upgrade_variant_count:int32 has_colors:Bool is_for_birthday:Bool is_premium:Bool auction_info:giftAuction next_send_date:int32 user_limits:giftPurchaseLimits overall_limits:giftPurchaseLimits background:giftBackground first_send_date:int32 last_send_date:int32 = Gift;
+gift id:int64 publisher_chat_id:int53 sticker:sticker star_count:int53 default_sell_star_count:int53 upgrade_star_count:int53 upgrade_variant_count:int32 has_colors:Bool is_for_birthday:Bool is_premium:Bool is_new:Bool auction_info:giftAuction next_send_date:int32 user_limits:giftPurchaseLimits overall_limits:giftPurchaseLimits background:giftBackground first_send_date:int32 last_send_date:int32 = Gift;
 
 //@description Describes an upgraded gift that can be transferred to another owner or minted as an NFT on the TON blockchain
 //@id Unique identifier of the gift
@@ -1865,8 +1867,7 @@ tonWalletMessage destination_address:string gram_amount:int64 send_mode:int32 bo
 //-The final fine will be known after the cancellation is executed on the TON blockchain
 giftOnChainPurchaseOfferTransaction offer_address:string expiration_date:int32 message:tonWalletMessage gasless_message:tonWalletMessage rent_budget_amount:int64 execution_allowance_amount:int64 forward_amount:int64 fine_amount:int64 = GiftOnChainPurchaseOfferTransaction;
 
-//@class GiftOnChainSaleTransaction @description Describes a transaction that must be sent from the TON wallet of the current user to buy an upgraded gift on-chain,
-//-put it up for sale, change its price, or cancel its sale
+//@class GiftOnChainSaleTransaction @description Describes a transaction that must be sent from the TON wallet of the current user
 
 //@description The transaction for a gift sold on-chain on Fragment. The transaction consists of one message, which must be sent to nft_address
 //-with gram_amount attached and with payload as the message body. Use sendTonWalletTransaction to send the transaction
@@ -1884,7 +1885,7 @@ giftOnChainSaleTransactionFragment nft_address:string payload:bytes gram_amount:
 giftOnChainSaleTransactionFixedPrice sale_address:string messages:vector<tonWalletMessage> gasless_messages:vector<tonWalletMessage> = GiftOnChainSaleTransaction;
 
 //@description Contains result of gift upgrading
-//@gift The upgraded gift
+//@gift The upgraded gift; may be null for bots
 //@received_gift_id Unique identifier of the received gift for the current user
 //@is_saved True, if the gift is displayed on the user's or the channel's profile page
 //@can_be_transferred True, if the gift can be transferred to another owner
@@ -1970,7 +1971,7 @@ giftForResaleOrderNumber = GiftForResaleOrder;
 giftForResale gift:upgradedGift received_gift_id:string = GiftForResale;
 
 //@description Describes gifts available for resale
-//@total_count Total number of gifts found
+//@total_count Approximate total number of gifts found
 //@gifts The gifts
 //@models Available models; for searchGiftsForResale requests without offset and attributes only
 //@symbols Available symbols; for searchGiftsForResale requests without offset and attributes only
@@ -2588,6 +2589,23 @@ tonWalletCardSticker position:areaPosition nft:tonNft = TonWalletCardSticker;
 //@background_nft_address Address of the NFT of one of the stickers, whose colors must be used for the card background; may be empty if the default background must be used
 tonWalletCard address:string gram_amount:int64 stickers:vector<tonWalletCardSticker> background_nft_address:string = TonWalletCard;
 
+//@description Contains information about staking of TON Grams from the TON wallet of the current user
+//@is_halted True, if staking is temporarily halted; all staking operations are unavailable
+//@are_deposits_closed True, if new deposits aren't accepted; staked TON Grams can still be withdrawn
+//@annual_rate Estimated annual rate of return for the current staking round as a fraction; for example, 0.114 means 11.4% per year. The rate isn't guaranteed
+//@staked_amount The current value of staked TON Grams, in the smallest units of TON Grams; grows automatically as staking rewards are received
+//@available_amount The part of staked_amount that can be withdrawn immediately, in the smallest units of TON Grams
+//@pending_amount The amount that will be automatically received after the end of the current staking round, in the smallest units of TON Grams
+//@round_close_date Point in time (Unix timestamp) when the current staking round ends
+tonWalletStakingInfo is_halted:Bool are_deposits_closed:Bool annual_rate:double staked_amount:int64 available_amount:int64 pending_amount:int64 round_close_date:int32 = TonWalletStakingInfo;
+
+//@description Describes a staking transaction that must be sent from the TON wallet of the current user.
+//-The transaction must be signed with the default send mode for regular transfers and sent using sendTonWalletTransaction
+//@destination_address Address on the TON blockchain to which the message must be sent
+//@gram_amount The amount that must be attached to the message, in the smallest units of TON Grams; must be used without any changes
+//@body Body of the message
+tonWalletStakingTransaction destination_address:string gram_amount:int64 body:bytes = TonWalletStakingTransaction;
+
 //@description Describes a sticker to be placed on the TON wallet card of the current user
 //@position Position of the sticker on the card
 //@nft_address Address of an NFT owned by the wallet, which is an upgraded gift; use getTonWalletNfts to get the list of owned NFTs
@@ -2701,6 +2719,17 @@ tonWalletTransactionTypeTelegramGiftOfferDecline nft:tonNft offer_address:string
 //@refund_amount The amount returned to the buyer, in the smallest units of TON Grams
 tonWalletTransactionTypeTelegramGiftOfferExpiration nft:tonNft offer_address:string counterparty_address:string price:int64 refund_amount:int64 = TonWalletTransactionType;
 
+//@description TON Grams were deposited for staking
+//@amount The deposited amount, in the smallest units of TON Grams; always negative
+tonWalletTransactionTypeStakingDeposit amount:int64 = TonWalletTransactionType;
+
+//@description Staked TON Grams were withdrawn to the wallet
+//@amount The received amount including staking rewards, in the smallest units of TON Grams
+tonWalletTransactionTypeStakingWithdrawal amount:int64 = TonWalletTransactionType;
+
+//@description A withdrawal of staked TON Grams was requested. The TON Grams will be received in a separate transaction after the end of the current staking round
+tonWalletTransactionTypeStakingWithdrawalRequest = TonWalletTransactionType;
+
 //@description Change of the wallet key
 tonWalletTransactionTypeKeyChange = TonWalletTransactionType;
 
@@ -2745,7 +2774,7 @@ tonConnectManifestPending = TonConnectManifest;
 //@description The manifest is available
 //@url URL of the dApp
 //@name Name of the dApp
-//@icon App icon in PNG or ICO format
+//@icon App icon in PNG or ICO format; may be null if the dApp has no icon
 tonConnectManifestInfo url:string name:string icon:document = TonConnectManifest;
 
 //@description The manifest has failed to download
@@ -3045,7 +3074,7 @@ community id:int53 have_access:Bool name:string photo:chatPhotoInfo date:int32 s
 communityChat chat_id:int53 can_view_history:Bool is_hidden:Bool = CommunityChat;
 
 //@description Contains full information about a community
-//@photo Photo of the community
+//@photo Photo of the community; may be null
 //@chats Chats belonging to the community
 //@administrator_count Number of privileged users in the community; 0 if the current user isn't an administrator of the community
 //@banned_count Number of users banned from the community; 0 if the current user isn't an administrator of the community
@@ -3073,6 +3102,25 @@ communityAddChatRequests total_count:int32 requests:vector<communityAddChatReque
 //@owned_chat_ids Identifiers of the chats owned by the member. The chats will be removed from the community if the member is banned in the community
 //@joined_chat_ids Identifiers of the non-owned chats joined by the member
 communityMemberChats owned_chat_ids:vector<int53> joined_chat_ids:vector<int53> = CommunityMemberChats;
+
+//@description Describes an administrator of a community
+//@user_id Identifier of the user
+//@status Status of the user in the community; communityMemberStatusCreator or communityMemberStatusAdministrator
+communityAdministrator user_id:int53 status:CommunityMemberStatus = CommunityAdministrator;
+
+//@description Represents a list of administrators of a community @administrators List of the administrators
+communityAdministrators administrators:vector<communityAdministrator> = CommunityAdministrators;
+
+//@description Describes a member banned in a community
+//@member_id Identifier of the banned member
+//@banned_by_user_id Identifier of the user who banned the member
+//@ban_date Point in time (Unix timestamp) when the member was banned
+communityBannedMember member_id:MessageSender banned_by_user_id:int53 ban_date:int32 = CommunityBannedMember;
+
+//@description Represents a list of members banned in a community
+//@total_count Approximate total number of banned members found
+//@members List of the banned members
+communityBannedMembers total_count:int32 members:vector<communityBannedMember> = CommunityBannedMembers;
 
 
 //@description Contains description of user rating
@@ -3163,6 +3211,16 @@ usernames active_usernames:vector<string> disabled_usernames:vector<string> edit
 user id:int53 first_name:string last_name:string usernames:usernames phone_number:string status:UserStatus profile_photo:profilePhoto accent_color_id:int32 background_custom_emoji_id:int64 upgraded_gift_colors:upgradedGiftColors profile_accent_color_id:int32 profile_background_custom_emoji_id:int64 emoji_status:emojiStatus is_contact:Bool is_mutual_contact:Bool is_close_friend:Bool verification_status:verificationStatus is_premium:Bool is_support:Bool restriction_info:restrictionInfo active_story_state:ActiveStoryState restricts_new_chats:Bool paid_message_star_count:int53 have_access:Bool type:UserType language_code:string added_to_attachment_menu:Bool = User;
 
 
+//@description Describes a widget that must be shown instead of the bot's profile
+//@html HTML code of the widget
+//@public_data Public data of the widget
+//@chat_data Data of the widget that is specific to the current user
+//@is_bot_started True, if the current user has started the bot. If false, then the widget must be initialized
+//-without information about the current user and their TON wallet, and can_send_queries is always false
+//@can_send_queries True, if the widget can send queries to the bot
+//@can_send_background_queries True, if the widget can send queries to the bot in the background
+botProfileWidget html:string public_data:string chat_data:string is_bot_started:Bool can_send_queries:Bool can_send_background_queries:Bool = BotProfileWidget;
+
 //@description Contains information about a bot
 //@short_description The text that is shown on the bot's profile page and is sent together with the link when users share the bot
 //@param_description The text shown in the chat with the bot if the chat is empty
@@ -3184,11 +3242,12 @@ user id:int53 first_name:string last_name:string usernames:usernames phone_numbe
 //@can_get_revenue_statistics True, if the bot's revenue statistics are available to the current user
 //@can_manage_emoji_status True, if the bot can manage the emoji status of the current user
 //@has_media_previews True, if the bot has media previews
+//@profile_widget Widget that must be shown instead of the bot's profile; may be null if none
 //@edit_commands_link The internal link that can be used to edit bot commands; may be null
 //@edit_description_link The internal link that can be used to edit the bot description; may be null
 //@edit_description_media_link The internal link that can be used to edit the photo or animation shown in the chat with the bot if the chat is empty; may be null
 //@edit_settings_link The internal link that can be used to edit bot settings; may be null
-botInfo short_description:string description:string photo:photo animation:animation manager_bot_user_id:int53 menu_button:botMenuButton commands:vector<botCommand> privacy_policy_url:string default_group_administrator_rights:chatAdministratorRights default_channel_administrator_rights:chatAdministratorRights affiliate_program:affiliateProgramInfo web_app_background_light_color:int32 web_app_background_dark_color:int32 web_app_header_light_color:int32 web_app_header_dark_color:int32 verification_parameters:botVerificationParameters can_get_revenue_statistics:Bool can_manage_emoji_status:Bool has_media_previews:Bool edit_commands_link:InternalLinkType edit_description_link:InternalLinkType edit_description_media_link:InternalLinkType edit_settings_link:InternalLinkType = BotInfo;
+botInfo short_description:string description:string photo:photo animation:animation manager_bot_user_id:int53 menu_button:botMenuButton commands:vector<botCommand> privacy_policy_url:string default_group_administrator_rights:chatAdministratorRights default_channel_administrator_rights:chatAdministratorRights affiliate_program:affiliateProgramInfo web_app_background_light_color:int32 web_app_background_dark_color:int32 web_app_header_light_color:int32 web_app_header_dark_color:int32 verification_parameters:botVerificationParameters can_get_revenue_statistics:Bool can_manage_emoji_status:Bool has_media_previews:Bool profile_widget:botProfileWidget edit_commands_link:InternalLinkType edit_description_link:InternalLinkType edit_description_media_link:InternalLinkType edit_settings_link:InternalLinkType = BotInfo;
 
 //@description Contains full information about a user
 //@personal_photo User profile photo set by the current user for the contact; may be null. If null and user.profile_photo is null, then the photo is empty; otherwise, it is unknown.
@@ -3197,7 +3256,7 @@ botInfo short_description:string description:string photo:photo animation:animat
 //-If non-null and personal_photo is null, then it is the same photo as in user.profile_photo and chat.photo
 //@public_photo User profile photo visible if the main photo is hidden by privacy settings; may be null. If null and user.profile_photo is null, then the photo is empty; otherwise, it is unknown.
 //-If non-null and both photo and personal_photo are null, then it is the same photo as in user.profile_photo and chat.photo. This photo isn't returned in the list of user photos
-//@community_id Identifier of the community to which the chat with the bot was added; for bots only
+//@community_id Identifier of the community to which the bot was added; 0 if none
 //@block_list Block list to which the user is added; may be null if none
 //@can_be_called True, if the user can be called
 //@supports_video_calls True, if a video call can be created with the user
@@ -3507,6 +3566,7 @@ basicGroupFullInfo photo:chatPhoto description:string creator_user_id:int53 memb
 //@has_location True, if the supergroup is connected to a location, i.e., the supergroup is a location-based supergroup
 //@sign_messages True, if messages sent to the channel contain the name of the sender. This field is only applicable to channels
 //@show_message_sender True, if messages sent to the channel have information about the sender user. This field is only applicable to channels
+//@is_hidden_from_chat_lists True, if the channel isn't shown in chat lists because the current user joined it only for the newsfeed. This field is only applicable to channels
 //@join_to_send_messages True, if users need to join the supergroup before they can send messages. May be false only for discussion supergroups and channel direct messages groups
 //@join_by_request True, if all users directly joining the supergroup need to be approved by supergroup administrators
 //@is_slow_mode_enabled True, if the slow mode is enabled in the supergroup
@@ -3522,7 +3582,7 @@ basicGroupFullInfo photo:chatPhoto description:string creator_user_id:int53 memb
 //@restriction_info Information about the restrictions that must be applied to the corresponding supergroup or channel chat; may be null if none
 //@paid_message_star_count Number of Telegram Stars that must be paid by non-administrator users of the supergroup chat for each sent message
 //@active_story_state State of active stories of the supergroup or channel; may be null if there are no active stories
-supergroup id:int53 usernames:usernames date:int32 status:ChatMemberStatus member_count:int32 boost_level:int32 has_automatic_translation:Bool has_linked_chat:Bool has_location:Bool sign_messages:Bool show_message_sender:Bool join_to_send_messages:Bool join_by_request:Bool is_slow_mode_enabled:Bool is_channel:Bool is_broadcast_group:Bool is_forum:Bool is_direct_messages_group:Bool is_administered_direct_messages_group:Bool verification_status:verificationStatus has_direct_messages_group:Bool has_forum_tabs:Bool has_forum_sidebar:Bool restriction_info:restrictionInfo paid_message_star_count:int53 active_story_state:ActiveStoryState = Supergroup;
+supergroup id:int53 usernames:usernames date:int32 status:ChatMemberStatus member_count:int32 boost_level:int32 has_automatic_translation:Bool has_linked_chat:Bool has_location:Bool sign_messages:Bool show_message_sender:Bool is_hidden_from_chat_lists:Bool join_to_send_messages:Bool join_by_request:Bool is_slow_mode_enabled:Bool is_channel:Bool is_broadcast_group:Bool is_forum:Bool is_direct_messages_group:Bool is_administered_direct_messages_group:Bool verification_status:verificationStatus has_direct_messages_group:Bool has_forum_tabs:Bool has_forum_sidebar:Bool restriction_info:restrictionInfo paid_message_star_count:int53 active_story_state:ActiveStoryState = Supergroup;
 
 //@description Contains full information about a supergroup or channel
 //@photo Chat photo; may be null if empty or unknown. If non-null, then it is the same photo as in chat.photo
@@ -4013,6 +4073,80 @@ messageCalendar total_count:int32 days:vector<messageCalendarDay> = MessageCalen
 //@counts Approximate number of messages for each of the requested filters in the same order; -1 for the numbers of messages, which are unknown locally, if only local data was requested
 chatMessageCounts counts:vector<int32> = ChatMessageCounts;
 
+//@description Describes a position in the newsfeed
+//@date Point in time (Unix timestamp) when the message was sent
+//@chat_id Identifier of the channel chat that sent the message
+//@message_id Identifier of the message
+newsfeedPosition date:int32 chat_id:int53 message_id:int53 = NewsfeedPosition;
+
+
+//@class NewsfeedItem @description Describes an item in the list of recommended messages from the newsfeed
+
+//@description A message
+//@message The message
+//@recommendation_rank 1-based rank of the message in the list of recommended messages
+newsfeedItemMessage message:message recommendation_rank:int32 = NewsfeedItem;
+
+//@description An album of messages
+//@messages The messages in the album in the order of increasing message identifiers
+//@first_recommendation_rank 1-based rank of the first message of the album in the list of recommended messages; the other messages of the album have consecutive ranks
+newsfeedItemMessageAlbum messages:vector<message> first_recommendation_rank:int32 = NewsfeedItem;
+
+//@description A block for choosing interest categories of the user. Use getNewsfeedInterestCategories to get the list of available interest categories
+newsfeedItemInterestCategories = NewsfeedItem;
+
+
+//@description Contains a list of recommended messages from the newsfeed
+//@recommendation_id Unique identifier of the list of recommendations
+//@items The list of recommended items
+newsfeedRecommendations recommendation_id:int64 items:vector<NewsfeedItem> = NewsfeedRecommendations;
+
+//@description Describes a message recommendation from the newsfeed
+//@recommendation_id Identifier of the list of recommendations
+//@rank Rank of the recommended message in the list of recommendations
+newsfeedRecommendation recommendation_id:int64 rank:int32 = NewsfeedRecommendation;
+
+//@description Describes an interest category used to recommend messages for the newsfeed
+//@id Unique identifier of the category
+//@title Title of the category
+//@emoji Emoji corresponding to the category; may be empty
+//@custom_emoji_id Identifier of the custom emoji corresponding to the category; 0 if none
+newsfeedInterestCategory id:int32 title:string emoji:string custom_emoji_id:int64 = NewsfeedInterestCategory;
+
+//@description Contains a list of interest categories
+//@categories List of available interest categories
+//@selected_category_ids Identifiers of the interest categories chosen by the current user
+newsfeedInterestCategories categories:vector<newsfeedInterestCategory> selected_category_ids:vector<int32> = NewsfeedInterestCategories;
+
+
+//@class NewsfeedAction @description Describes an action with a message or a chat from the newsfeed that can't be observed by the server
+
+//@description The message was shared outside of the app
+newsfeedActionShareMessage = NewsfeedAction;
+
+//@description A link to the message was copied
+newsfeedActionCopyMessageLink = NewsfeedAction;
+
+//@description A link from the message was opened
+//@is_in_app Pass true if the link was opened in the in-app browser; pass false if the link was opened in an external browser
+newsfeedActionOpenLink is_in_app:Bool = NewsfeedAction;
+
+//@description A media file from the message was opened
+//@file_type Type of the opened file; must be one of fileTypeAnimation, fileTypeAudio, fileTypeDocument, fileTypePhoto, fileTypeVideo, fileTypeVideoNote, or fileTypeVoiceNote
+newsfeedActionOpenMedia file_type:FileType = NewsfeedAction;
+
+//@description The chat was hidden in the newsfeed
+newsfeedActionHideChat = NewsfeedAction;
+
+//@description The chat was opened from the newsfeed
+newsfeedActionOpenChat = NewsfeedAction;
+
+//@description The message was opened in the chat
+newsfeedActionOpenMessage = NewsfeedAction;
+
+//@description An Instant View of a link from the message was opened
+newsfeedActionOpenInstantView = NewsfeedAction;
+
 
 //@description Describes a message from a business account as received by a bot
 //@message The message
@@ -4055,6 +4189,12 @@ messageSourceNotification = MessageSource;
 //@description The message was screenshotted; the source must be used only if the message content was visible during the screenshot
 messageSourceScreenshot = MessageSource;
 
+//@description The message is from the newsfeed, including recommended messages
+messageSourceNewsfeed = MessageSource;
+
+//@description The message is from a story; for example, the message was reposted to a story
+messageSourceStory = MessageSource;
+
 //@description The message is from some other source
 messageSourceOther = MessageSource;
 
@@ -4066,9 +4206,10 @@ messageSourceOther = MessageSource;
 advertisementSponsor url:string photo:photo info:string = AdvertisementSponsor;
 
 //@description Describes a sponsored message
-//@message_id Message identifier; unique for the chat to which the sponsored message belongs among both ordinary and sponsored messages
+//@message_id Message identifier; unique for the chat to which the sponsored message belongs among both ordinary and sponsored messages,
+//-or unique among all sponsored messages from the newsfeed
 //@is_recommended True, if the message needs to be labeled as "recommended" instead of "sponsored"
-//@can_be_reported True, if the message can be reported to Telegram moderators through reportChatSponsoredMessage
+//@can_be_reported True, if the message can be reported to Telegram moderators through reportChatSponsoredMessage or reportNewsfeedSponsoredMessage
 //@content Content of the message. Currently, can only be of the types messageText, messageAnimation, messagePhoto, or messageVideo. Video messages can be viewed fullscreen.
 //-The content must be fully downloaded before the message is shown
 //@sponsor Information about the sponsor of the message
@@ -4083,6 +4224,12 @@ sponsoredMessage message_id:int53 is_recommended:Bool can_be_reported:Bool conte
 //@messages List of sponsored messages
 //@messages_between The minimum number of messages between shown sponsored messages, or 0 if only one sponsored message must be shown after all ordinary messages
 sponsoredMessages messages:vector<sponsoredMessage> messages_between:int32 = SponsoredMessages;
+
+//@description Contains a list of sponsored messages to be shown in the newsfeed
+//@messages List of sponsored messages
+//@messages_before_first The minimum number of messages from the newsfeed to be shown before the first sponsored message
+//@messages_between The minimum number of messages from the newsfeed to be shown between sponsored messages. Sponsored messages must be shown at least two screens apart
+newsfeedSponsoredMessages messages:vector<sponsoredMessage> messages_before_first:int32 messages_between:int32 = NewsfeedSponsoredMessages;
 
 //@description Describes a sponsored chat
 //@unique_id Unique identifier of this result
@@ -4365,6 +4512,7 @@ videoChat group_call_id:int32 has_participants:Bool default_participant_id:Messa
 //@has_protected_content True, if chat content can't be saved locally, forwarded, or copied
 //@is_translatable True, if translation of all messages in the chat must be suggested to the user
 //@is_marked_as_unread True, if the chat is marked as unread
+//@is_marked_as_spam True, if the chat was automatically marked as spam. The mark can be removed using markChatAsNotSpam
 //@view_as_topics True, if the chat is a forum supergroup that must be shown in the "View as topics" mode, or the Saved Messages chat that must be shown in the "View as chats" mode
 //@has_scheduled_messages True, if the chat has scheduled messages
 //@has_welcome_messages True, if the chat has welcome messages; for chat administrators with can_change_info administrator right only
@@ -4393,7 +4541,7 @@ videoChat group_call_id:int32 has_participants:Bool default_participant_id:Messa
 //@draft_message A draft of a message in the chat; may be null if none
 //@text_composition_parameters Default parameters for text composition with AI in the chat; may be null if none
 //@client_data Application-specific data associated with the chat, for example, the chat scroll position or local chat notification settings. Persistent if the message database is used
-chat id:int53 type:ChatType title:string photo:chatPhotoInfo accent_color_id:int32 background_custom_emoji_id:int64 upgraded_gift_colors:upgradedGiftColors profile_accent_color_id:int32 profile_background_custom_emoji_id:int64 permissions:chatPermissions last_message:message positions:vector<chatPosition> chat_lists:vector<ChatList> message_sender_id:MessageSender block_list:BlockList has_protected_content:Bool is_translatable:Bool is_marked_as_unread:Bool view_as_topics:Bool has_scheduled_messages:Bool has_welcome_messages:Bool can_be_deleted_only_for_self:Bool can_be_deleted_for_all_users:Bool can_be_reported:Bool default_disable_notification:Bool unread_count:int32 last_read_inbox_message_id:int53 last_read_outbox_message_id:int53 unread_mention_count:int32 unread_reaction_count:int32 unread_poll_vote_count:int32 notification_settings:chatNotificationSettings available_reactions:ChatAvailableReactions message_auto_delete_time:int32 emoji_status:emojiStatus background:chatBackground theme:ChatTheme action_bar:ChatActionBar business_bot_manage_bar:businessBotManageBar video_chat:videoChat pending_join_requests:chatJoinRequestsInfo reply_markup_message_id:int53 draft_message:draftMessage text_composition_parameters:textCompositionParameters client_data:string = Chat;
+chat id:int53 type:ChatType title:string photo:chatPhotoInfo accent_color_id:int32 background_custom_emoji_id:int64 upgraded_gift_colors:upgradedGiftColors profile_accent_color_id:int32 profile_background_custom_emoji_id:int64 permissions:chatPermissions last_message:message positions:vector<chatPosition> chat_lists:vector<ChatList> message_sender_id:MessageSender block_list:BlockList has_protected_content:Bool is_translatable:Bool is_marked_as_unread:Bool is_marked_as_spam:Bool view_as_topics:Bool has_scheduled_messages:Bool has_welcome_messages:Bool can_be_deleted_only_for_self:Bool can_be_deleted_for_all_users:Bool can_be_reported:Bool default_disable_notification:Bool unread_count:int32 last_read_inbox_message_id:int53 last_read_outbox_message_id:int53 unread_mention_count:int32 unread_reaction_count:int32 unread_poll_vote_count:int32 notification_settings:chatNotificationSettings available_reactions:ChatAvailableReactions message_auto_delete_time:int32 emoji_status:emojiStatus background:chatBackground theme:ChatTheme action_bar:ChatActionBar business_bot_manage_bar:businessBotManageBar video_chat:videoChat pending_join_requests:chatJoinRequestsInfo reply_markup_message_id:int53 draft_message:draftMessage text_composition_parameters:textCompositionParameters client_data:string = Chat;
 
 //@description Represents a list of chats @total_count Approximate total number of chats found @chat_ids List of chat identifiers
 chats total_count:int32 chat_ids:vector<int53> = Chats;
@@ -5242,7 +5390,8 @@ linkPreviewTypeAlbum media:vector<LinkPreviewAlbumMedia> caption:string = LinkPr
 //@description The link is a link to an animation @animation The animation
 linkPreviewTypeAnimation animation:animation = LinkPreviewType;
 
-//@description The link is a link to an app in the App Store or on Google Play @photo Photo for the app
+//@description The link is a link to an app in the App Store or on Google Play
+//@photo Photo for the app; may be null
 linkPreviewTypeApp photo:photo = LinkPreviewType;
 
 //@description The link is a link to a website @photo Article's main photo; may be null
@@ -6030,7 +6179,7 @@ messageText text:formattedText link_preview:linkPreview link_preview_options:lin
 //@description A rich message; the message can have multiple media of the same type, all of which must be shown in the corresponding profile tab @message The rich message
 messageRichMessage message:richMessage = MessageContent;
 
-//@description An animation message (GIF-style).
+//@description An animation message (GIF-style)
 //@animation The animation description
 //@caption Animation caption
 //@show_caption_above_media True, if the caption must be shown above the animation; otherwise, the caption must be shown below the animation
@@ -7059,7 +7208,7 @@ inputMessageText text:formattedText link_preview_options:linkPreviewOptions clea
 //@description A rich message @message The rich message to send @clear_draft Pass true to delete the message draft in the chat
 inputMessageRichMessage message:inputRichMessage clear_draft:Bool = InputMessageContent;
 
-//@description An animation message (GIF-style).
+//@description An animation message (GIF-style)
 //@animation The animation to be sent
 //@caption Animation caption; pass null to use an empty caption; 0-getOption("message_caption_length_max") characters
 //@show_caption_above_media True, if the caption must be shown above the animation; otherwise, the caption must be shown below the animation; not supported in secret chats
@@ -8026,6 +8175,9 @@ callServerTypeWebrtc username:string password:string supports_turn:Bool supports
 //@port Server port number
 //@type Server type
 callServer id:int64 ip_address:string ipv6_address:string port:int32 type:CallServerType = CallServer;
+
+//@description Describes a model for recovery of lost packets in calls @version Version of the model @model File with the model
+callPacketRecoveryModel version:int32 model:document = CallPacketRecoveryModel;
 
 
 //@description Contains the call identifier @id Call identifier
@@ -9768,7 +9920,7 @@ messageFileTypeUnknown = MessageFileType;
 //@description A general message with hidden content @is_pinned True, if the message is a pinned message with the specified content
 pushMessageContentHidden is_pinned:Bool = PushMessageContent;
 
-//@description An animation message (GIF-style).
+//@description An animation message (GIF-style)
 //@animation Message content; may be null
 //@caption Animation caption
 //@is_pinned True, if the message is a pinned message with the specified content
@@ -11737,13 +11889,13 @@ updateMessageContainsUnreadPollVotes chat_id:int53 message_id:int53 contains_unr
 //@description A fact-check added to a message was changed
 //@chat_id Chat identifier
 //@message_id Message identifier
-//@fact_check The new fact-check
+//@fact_check The new fact-check; may be null if none
 updateMessageFactCheck chat_id:int53 message_id:int53 fact_check:factCheck = Update;
 
 //@description Information about the suggested post of a message was changed
 //@chat_id Chat identifier
 //@message_id Message identifier
-//@suggested_post_info The new information about the suggested post
+//@suggested_post_info The new information about the suggested post; may be null if the message is no longer a suggested post
 updateMessageSuggestedPostInfo chat_id:int53 message_id:int53 suggested_post_info:suggestedPostInfo = Update;
 
 //@description A message with a live location was viewed. When the update is received, the application is expected to update the live location
@@ -11885,6 +12037,9 @@ updateChatIsTranslatable chat_id:int53 is_translatable:Bool = Update;
 //@description A chat was marked as unread or was read @chat_id Chat identifier @is_marked_as_unread New value of is_marked_as_unread
 updateChatIsMarkedAsUnread chat_id:int53 is_marked_as_unread:Bool = Update;
 
+//@description A chat was automatically marked as spam or the mark was removed @chat_id Chat identifier @is_marked_as_spam New value of is_marked_as_spam
+updateChatIsMarkedAsSpam chat_id:int53 is_marked_as_spam:Bool = Update;
+
 //@description A chat's default appearance has changed @chat_id Chat identifier @view_as_topics New value of view_as_topics
 updateChatViewAsTopics chat_id:int53 view_as_topics:Bool = Update;
 
@@ -11902,6 +12057,11 @@ updateChatHasWelcomeMessages chat_id:int53 has_welcome_messages:Bool = Update;
 //@main_chat_list_position Position of the main chat list among chat folders; 0-based
 //@are_tags_enabled True, if folder tags are enabled
 updateChatFolders chat_folders:vector<chatFolderInfo> main_chat_list_position:int32 are_tags_enabled:Bool = Update;
+
+//@description The position of the last read message in the newsfeed has changed
+//@chat_folder_id Identifier of the chat folder to which the newsfeed belongs; 0 for the newsfeed of all joined channels
+//@read_position The new position of the last read message
+updateNewsfeedReadPosition chat_folder_id:int32 read_position:newsfeedPosition = Update;
 
 //@description The number of online group members has changed. This update with a non-zero number of online group members is sent only for currently opened chats.
 //-There is no guarantee that it is sent just after the number of online users has changed
@@ -12547,6 +12707,14 @@ updateNewInlineWidgetQuery id:int64 sender_user_id:int53 inline_message_id:strin
 //@widget_id Identifier of the shared widget from which the query originated
 //@wallet_card TON wallet card of the user who sent the query; may be null if none
 updateNewWidgetCopyQuery id:int64 sender_user_id:int53 query_type:WidgetQueryType data:bytes widget_id:int64 wallet_card:tonWalletCard = Update;
+
+//@description A new incoming query from the profile widget of the bot; for bots only
+//@id Unique query identifier
+//@sender_user_id Identifier of the user who sent the query
+//@query_type Type of the query
+//@data Data of the query
+//@wallet_card TON wallet card of the user who sent the query; may be null if none
+updateNewBotProfileWidgetQuery id:int64 sender_user_id:int53 query_type:WidgetQueryType data:bytes wallet_card:tonWalletCard = Update;
 
 //@description A new incoming shipping query; for bots only. Only for invoices with a flexible price
 //@id Unique query identifier

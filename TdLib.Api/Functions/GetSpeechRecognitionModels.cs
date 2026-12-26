@@ -13,7 +13,8 @@ public static partial class TdApi
     /// <summary>
     /// Returns the newest models for on-device speech recognition supported by the given version of the speech recognition library,
     /// including models for speech language and voice activity detection. If the request fails or no models are returned, then built-in models or recognizeSpeech
-    /// must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings
+    /// must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings.
+    /// On-device speech recognition can be used only if getOption("can_recognize_speech") is true
     /// </summary>
     public class GetSpeechRecognitionModels : Function<SpeechRecognitionModels>
     {
@@ -43,7 +44,8 @@ public static partial class TdApi
     /// <summary>
     /// Returns the newest models for on-device speech recognition supported by the given version of the speech recognition library,
     /// including models for speech language and voice activity detection. If the request fails or no models are returned, then built-in models or recognizeSpeech
-    /// must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings
+    /// must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings.
+    /// On-device speech recognition can be used only if getOption("can_recognize_speech") is true
     /// </summary>
     public static Task<SpeechRecognitionModels> GetSpeechRecognitionModelsAsync(
         this IClient client, int version = default)

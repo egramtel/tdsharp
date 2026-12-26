@@ -60,18 +60,33 @@ public static partial class TdApi
         public int ActiveTimeInViewMs { get; set; }
 
         /// <summary>
-        /// The ratio of the post height to the viewport height in 1/1000 fractions
+        /// The ratio of the full message height to the viewport height in 1/1000 fractions, even for message previews;
+        /// 0 if the full message height is unknown
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("height_to_viewport_ratio_per_mille")]
         public int HeightToViewportRatioPerMille { get; set; }
 
         /// <summary>
-        /// The ratio of the viewed post height to the full post height in 1/1000 fractions; 0-1000
+        /// The ratio of the viewed message height to the full message height in 1/1000 fractions; 0-1000; 0 if the full message height is unknown
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("seen_range_ratio_per_mille")]
         public int SeenRangeRatioPerMille { get; set; }
+
+        /// <summary>
+        /// Source of the message view; pass null if unknown
+        /// </summary>
+        [JsonConverter(typeof(Converter))]
+        [JsonProperty("source")]
+        public MessageSource Source { get; set; }
+
+        /// <summary>
+        /// The newsfeed recommendation that led to the message view; pass null if the view isn't related to a recommendation
+        /// </summary>
+        [JsonConverter(typeof(Converter))]
+        [JsonProperty("recommendation")]
+        public NewsfeedRecommendation Recommendation { get; set; }
     }
 
     /// <summary>
@@ -79,11 +94,11 @@ public static partial class TdApi
     /// the message wasn't seen for more than 300 milliseconds, the viewport was destroyed, or the total view duration exceeded 5 minutes
     /// </summary>
     public static Task<Ok> SendMessageViewMetricsAsync(
-        this IClient client, long chatId = default, long messageId = default, int timeInViewMs = default, int activeTimeInViewMs = default, int heightToViewportRatioPerMille = default, int seenRangeRatioPerMille = default)
+        this IClient client, long chatId = default, long messageId = default, int timeInViewMs = default, int activeTimeInViewMs = default, int heightToViewportRatioPerMille = default, int seenRangeRatioPerMille = default, MessageSource source = default, NewsfeedRecommendation recommendation = default)
     {
         return client.ExecuteAsync(new SendMessageViewMetrics
         {
-            ChatId = chatId, MessageId = messageId, TimeInViewMs = timeInViewMs, ActiveTimeInViewMs = activeTimeInViewMs, HeightToViewportRatioPerMille = heightToViewportRatioPerMille, SeenRangeRatioPerMille = seenRangeRatioPerMille
+            ChatId = chatId, MessageId = messageId, TimeInViewMs = timeInViewMs, ActiveTimeInViewMs = activeTimeInViewMs, HeightToViewportRatioPerMille = heightToViewportRatioPerMille, SeenRangeRatioPerMille = seenRangeRatioPerMille, Source = source, Recommendation = recommendation
         });
     }
 }

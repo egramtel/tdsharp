@@ -160,6 +160,13 @@ public static partial class TdApi
         public bool HasMediaPreviews { get; set; }
 
         /// <summary>
+        /// Widget that must be shown instead of the bot's profile; may be null if none
+        /// </summary>
+        [JsonConverter(typeof(Converter))]
+        [JsonProperty("profile_widget")]
+        public BotProfileWidget ProfileWidget { get; set; }
+
+        /// <summary>
         /// The internal link that can be used to edit bot commands; may be null
         /// </summary>
         [JsonConverter(typeof(Converter))]

@@ -152,6 +152,13 @@ public static partial class TdApi
         public bool IsMarkedAsUnread { get; set; }
 
         /// <summary>
+        /// True, if the chat was automatically marked as spam. The mark can be removed using markChatAsNotSpam
+        /// </summary>
+        [JsonConverter(typeof(Converter))]
+        [JsonProperty("is_marked_as_spam")]
+        public bool IsMarkedAsSpam { get; set; }
+
+        /// <summary>
         /// True, if the chat is a forum supergroup that must be shown in the "View as topics" mode, or the Saved Messages chat that must be shown in the "View as chats" mode
         /// </summary>
         [JsonConverter(typeof(Converter))]

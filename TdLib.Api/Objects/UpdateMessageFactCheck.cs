@@ -43,7 +43,7 @@ public static partial class TdApi
             public long MessageId { get; set; }
 
             /// <summary>
-            /// The new fact-check
+            /// The new fact-check; may be null if none
             /// </summary>
             [JsonConverter(typeof(Converter))]
             [JsonProperty("fact_check")]

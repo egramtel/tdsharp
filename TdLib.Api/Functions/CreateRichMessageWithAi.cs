@@ -31,7 +31,7 @@ public static partial class TdApi
         public override string ExtraData { get; set; }
 
         /// <summary>
-        /// Prompt that will be used to create the message; 0-getOption("text_composition_style_prompt_length_max") characters
+        /// Prompt that will be used to create the message; 1-getOption("text_composition_style_prompt_length_max") characters
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("prompt")]

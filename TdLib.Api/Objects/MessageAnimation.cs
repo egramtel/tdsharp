@@ -12,7 +12,7 @@ public static partial class TdApi
     public partial class MessageContent : Object
     {
         /// <summary>
-        /// An animation message (GIF-style).
+        /// An animation message (GIF-style)
         /// </summary>
         public class MessageAnimation : MessageContent
         {

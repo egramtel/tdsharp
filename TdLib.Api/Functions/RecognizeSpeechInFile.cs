@@ -11,7 +11,7 @@ namespace TdLib;
 public static partial class TdApi
 {
     /// <summary>
-    /// Recognizes speech in an audio file and returns the recognized text; can be used only if getOption("can_recognize_speech") or speech recognition trial is available;
+    /// Recognizes speech in an audio file and returns the recognized text; for Telegram Premium users only, unless a speech recognition trial is available;
     /// must not be used in secret chats. The file must be in OGG format with the Opus codec and must have a size of up to 1 MB
     /// </summary>
     public class RecognizeSpeechInFile : Function<Text>
@@ -47,7 +47,7 @@ public static partial class TdApi
     }
 
     /// <summary>
-    /// Recognizes speech in an audio file and returns the recognized text; can be used only if getOption("can_recognize_speech") or speech recognition trial is available;
+    /// Recognizes speech in an audio file and returns the recognized text; for Telegram Premium users only, unless a speech recognition trial is available;
     /// must not be used in secret chats. The file must be in OGG format with the Opus codec and must have a size of up to 1 MB
     /// </summary>
     public static Task<Text> RecognizeSpeechInFileAsync(

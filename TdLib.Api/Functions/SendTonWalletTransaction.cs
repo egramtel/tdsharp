@@ -12,8 +12,8 @@ public static partial class TdApi
 {
     /// <summary>
     /// Sends a transaction signed by the application from the TON wallet of the current user without adding a message about it to any chat;
-    /// can be used only if getOption("can_use_ton_wallet"). Use the method to send transactions described by upgradedGiftDepositInfo, giftOnChainPurchaseOfferTransaction,
-    /// and GiftOnChainSaleTransaction objects
+    /// can be used only if getOption("can_use_ton_wallet"). Use the method to send transactions described by GiftOnChainSaleTransaction, giftOnChainPurchaseOfferTransaction,
+    /// tonWalletStakingTransaction, and upgradedGiftDepositInfo objects
     /// </summary>
     public class SendTonWalletTransaction : Function<TonWalletTransferResult>
     {
@@ -49,8 +49,8 @@ public static partial class TdApi
 
     /// <summary>
     /// Sends a transaction signed by the application from the TON wallet of the current user without adding a message about it to any chat;
-    /// can be used only if getOption("can_use_ton_wallet"). Use the method to send transactions described by upgradedGiftDepositInfo, giftOnChainPurchaseOfferTransaction,
-    /// and GiftOnChainSaleTransaction objects
+    /// can be used only if getOption("can_use_ton_wallet"). Use the method to send transactions described by GiftOnChainSaleTransaction, giftOnChainPurchaseOfferTransaction,
+    /// tonWalletStakingTransaction, and upgradedGiftDepositInfo objects
     /// </summary>
     public static Task<TonWalletTransferResult> SendTonWalletTransactionAsync(
         this IClient client, byte[] regularTransactionData = default, byte[] gaslessTransactionData = default)

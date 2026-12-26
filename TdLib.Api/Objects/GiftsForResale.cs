@@ -27,7 +27,7 @@ public static partial class TdApi
         public override string ExtraData { get; set; }
 
         /// <summary>
-        /// Total number of gifts found
+        /// Approximate total number of gifts found
         /// </summary>
         [JsonConverter(typeof(Converter))]
         [JsonProperty("total_count")]

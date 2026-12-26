@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 param(
-    [string] $CommitHash = 'f10611ee1f03f91ddae8185483a1ccfd3d664668',
+    [string] $CommitHash = '54c71aa51458b0e4ab6cab2fda1fb61a35ccf607',
     [string] $TdApiUrl = "https://github.com/tdlib/td/raw/$CommitHash/td/generate/scheme/td_api.tl",
 
     [string] $SourceRoot = "$PSScriptRoot/..",
